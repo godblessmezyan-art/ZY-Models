@@ -1,32 +1,28 @@
 # 张焱 · 三维素材馆
 
-解压后在此目录运行以下命令，在支持 WebGL 2 的浏览器打开 http://localhost:8050/ 。运行时无需安装 npm，也不依赖 GitHub 或 CDN。
+[打开线上素材馆](https://106.55.107.129/models/)
 
-    python -m http.server 8050 --directory dist
+当前展示版在 `release/models`，包含 275 件展品、185 个 GLB 和 14 个分类。请在仓库根目录启动本地预览，然后访问 http://127.0.0.1:8050/models/ 。
 
-## 数据与权利
+    python -m http.server 8050 --bind 127.0.0.1 --directory release
 
-dist/catalog.json 逐件列出中文展示名、仓库、完整提交、文件路径、子节点、三角面数及 XYZ 包围盒（源模型单位）。仓库均属 godblessmezyan-art。仅供项目所有者私有使用，素材权利归原权利人，未授予二次发布许可。未收录外部角色包、第三方建筑包、地形贴图或设计图。Three.js r180、Meshoptimizer 0.22 的 MIT 文本见 dist/LICENSE.txt。
+## 收录范围
 
-- Survivalcraft2 main 214ab9ee4196a76f5b96f18428e200f23c084538。依据 SCIE-Port/scripts 下 New-BoneDragonAssets、New-CerberusAssets、New-NightmareKnightAssets、New-AbyssReaperAssets 四个 Python 脚本及同项目模型和同名 Textures PNG。原 DAE、PNG 收在 originals。Blender 4.3.2 通过 convert.py 读取项目专用三角网格、层级矩阵及 UV，按图集顶端原点转换 V，烘焙静态姿势并内嵌最近邻纹理。无游戏动画或特效。
-- 3d-study main 和 codex/train 同为 9ecef38b2583cacfd156afec7c32b0fcc4350a96。按 assets 中 Eastroad、Frostcrown、Hearths、Saintlight、luxury_private_carriage 同名 Blender 工程和 train 下配套 GLB 选取。复用项目导出文件，未重新导出或随包附带这五个 .blend。车厢整件展示，其他按 GEO-节点和同名 _fine 细节合并展示。建筑构件按单件展示，未复刻关卡布置、游戏着色器或昼夜效果。Silvermere 未找到同名 GLB，未纳入。
+- [Survivalcraft2](https://github.com/godblessmezyan-art/Survivalcraft2/tree/214ab9ee4196a76f5b96f18428e200f23c084538) 的 SCIE-Port 正式 Models 目录提供 102 个 DAE。包括 Blender 导出和脚本建模。保留家具、节日道具和古墓陈设的不同状态。齿轮、齿轮模具、活塞、车轮、车轮模具、蒸汽船和蒸汽机车以素模展示。
+- [3d-study](https://github.com/godblessmezyan-art/3d-study/tree/4bb922c6f5f09b8c37d39c48c3aef8f1e8ac69ff) 的 80 个 GLB、Silvermere 工程、日隼和拱廊脚本合计提供 173 件。Eastroad 的跨谷构件位于 crossings 中。同一物体的精细层与主体合并。王都与洛铃堡使用最近一级网格，按游戏中代表性摆放比例展示。军团队色设为蓝色。
+- 其中 81 件来自上游标注的 CC0 外部资源，依据见 sources 中的四份清单。其余素材保留项目权利。该站展示静态模型，不提供游戏动画、运行时特效和完整关卡。排除未整合的候选草稿、白盒、手工占位模型和依赖游戏导出部件的建筑审阅场景。
 
-## 转换和扩展
+## 构建与验证
 
-    blender -b -P convert.py -- originals
+安装依赖后运行下列命令可从现有 GLB 重建目录、缩略图和校验文件。BROWSER_PATH 应指向本机 Chromium 或 Edge 的可执行文件。tools/test.py 使用本地临时 HTTP 服务检查桌面与触屏操作。
+
     npm ci
-    npx esbuild main.js --bundle --minify --outfile=dist/app.js
+    npx esbuild main.js --bundle --minify --outfile=release/models/app.js
+    python tools/catalog.py
+    node tools/thumb.cjs
+    python tools/verify.py
+    python tools/test.py
 
-convert.py 仅针对上述四件 DAE。其他自有 .blend 或 DAE 在兼容 Blender 中打开或导入，核对材质和法线，导出 glTF 2.0 二进制 GLB 至 dist。编辑 catalog.py 的 add 调用，按实际来源调整 repo、commit、path 和展示格式。集合使用 GEO- 前缀，独立模型省略节点名。先启动前述 HTTP 服务，再执行以下命令重建清单、WebGL 缩略图及测量值。测试使用 Linux /usr/bin/chromium，其他系统需调整两个 cjs 文件中的路径。
+更新原始网格时，使用 Blender 5.3.1 在后台执行 tools/convert_sc.py，双连字符后依次传入 SCIEPort 的 Assets 和空的 GLB 暂存目录。四件深渊系列沿用初版。用 Blender 导出 Silvermere.blend、bake-skybound-falcon.py 和 bake-skybound-loggia.py 分别生成 Silvermere.glb、falcon.glb 和 loggia.glb，保留活动顶点色并放在暂存目录的上一级。安装 gltfpack 1.3.0 后运行 python tools/pack.py 并传入暂存目录和 3d-study 仓库根目录。随后重新构建目录和缩略图。
 
-    python catalog.py
-    node thumb.cjs
-    node test.cjs
-
-main.js 控制目录与详情，viewer.js 控制 GLTFLoader、Meshopt、OrbitControls 和灯光。dist 可独立静态托管，请保持私有访问。
-
-## 独立展示版 ae38d55e0a0a
-
-release/models 是从独立发布包校验后提取的展示版。只部署此目录内的静态文件。请勿将项目根目录、原始素材、校验清单或私用版 dist 发布到网站。上述构建命令只更新 dist，不能直接生成此展示版。
-
-在项目根目录运行 python -m http.server 8050 --bind 127.0.0.1 --directory release 后访问 http://127.0.0.1:8050/models/ 。在 Linux 上进入 release 后运行 sha256sum -c checksums 可校验全部 38 个文件。
+发布时仅上传 release/models 的内容。release/checksums 可在 release 目录中用 sha256sum -c checksums 验证。dist、originals、根目录的 catalog.py、convert.py 和 thumb.cjs 保留初始 24 件版本，用于追溯旧版来源。

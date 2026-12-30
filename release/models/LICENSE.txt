@@ -40,3 +40,8 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+
+外部 CC0 素材
+本馆按来源项目的清单标注 CC0 1.0。王都与洛铃堡的建筑、载具来自 Mint 与 Tevy。生态生物、遗迹道具和角色来源包括 Quaternius、Kay Lousberg、Grab3D 和 Species Quest。处理包括模型转换、网格优化、静态姿势与缩略图渲染。CC0 标注仅适用于带该标记的外部素材。
+https://creativecommons.org/publicdomain/zero/1.0/

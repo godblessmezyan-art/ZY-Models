@@ -1,0 +1,65 @@
+from pathlib import Path
+import json,struct
+root=Path('release/models')
+items=[]
+def add(file,name,tag,node='',cc=False):
+ sc=file.startswith(('sc-','Abyss'))
+ item=dict(file=file,name=name,tag=tag,node=node,project='生存战争' if sc else '苍穹旅人')
+ if cc:item['source']='CC0'
+ if file in ['sc-'+s for s in 'Gear GearMould Piston Wheel WheelMould Train SteamBoat'.split()]:item['clay']=True
+ items.append(item)
+for m in json.loads(Path('dist/catalog.json').read_text('utf8'))[:24]:add(m['file'],m['name'],m['tag'],m['node'])
+def group(prefix,tag,entries,cc=False,part=False):
+ for pair in entries.split():
+  k,n=pair.split(':')
+  add(prefix if part else prefix+k,n,tag,k if part else '',cc)
+def sc(tag,entries):group('sc-',tag,entries)
+sc('载具','ATV:全地形车 OffroadCar:越野车 Helicopter:直升机 T34Tank:T-34坦克 Airship:飞艇 SteamBoat:蒸汽船 Train:蒸汽机车')
+sc('生物','Ammit:吞噬者阿米特 Cat:猫 Chicken:鸡 CloudwingRay:云翼鳐 DevouringEye:吞噬之眼 FiddlerCrab:招潮蟹 Fox:狐狸 MossbackTurtle:苔背龟 Prismback:晶甲兽 Rabbit:兔子 SandScorpion:沙蝎 Starfinch:星羽鸟 ThunderHawk:雷羽鹰 Yeti:雪怪')
+sc('角色','Anubis:阿努比斯 CastleGuard:城堡卫兵 Chef:厨师 RoyalArcher:皇家弓箭手 RoyalGuard:皇家卫兵 PyramidMummy:木乃伊 PyramidPharaoh:法老')
+sc('武器','Excalibur:王者之剑 Gungnir:永恒之枪 PoseidonTrident:海神三叉戟 Stormhammer:风暴战锤 ThunderSpear:雷霆之矛')
+sc('护甲','BaihuLegArmorV3:白虎腿甲 QinglongCrown:青龙冠 XuanwuArmorV3:玄武战甲 ZhuqueBootsV3:朱雀战靴')
+sc('装置','FortressCore:堡垒核心 PortableFortress:便携堡垒 Gear:齿轮 GearMould:齿轮模具 Piston:活塞 Wheel:车轮 WheelMould:车轮模具')
+sc('道具','AnubisHeart:阿努比斯之心 OmniscientEye:全知之眼 KellyFruits:水果组合')
+sc('节庆','CandyCane:拐杖糖 ChristmasPresent:圣诞礼盒 ChristmasStocking:圣诞袜 ChristmasStockingFull:满载圣诞袜 SantaSuit:圣诞套装 WinterSanta:圣诞老人 WinterSleigh:冬日雪橇')
+group('sc-Home','家具','CoffeeTable:茶几 Curtain:窗帘 CurtainOpen:窗帘·打开 DiningSet:餐桌椅 DoubleBed:双人床 Fireplace:壁炉 FireplaceOn:壁炉·点燃 Fridge:冰箱 FridgeOpen:冰箱·打开 Nightstand:床头柜 Sink:洗手台 SinkOpen:洗手台·打开')
+for k,n,c in [('Sofa','沙发',5),('WallArt','装饰画',3),('Cabinet','储物柜',4)]:
+ for i in range(c):add('sc-Home'+k+str(i),n+' · '+str(i+1),'家具')
+group('sc-Pyramid','古墓陈设','AnubisStatue:阿努比斯神像 BookOfDead:亡灵书 Brazier:火盆 BrazierLit:火盆·点燃 CanopicBaboon:狒狒首罐 CanopicFalcon:鹰首罐 CanopicHuman:人首罐 CanopicJackal:胡狼首罐 Obelisk:方尖碑 OfferingTable:祭台 RitualBrazier:仪式火盆 RitualBrazierLit:仪式火盆·点燃 RoyalCoffin:王棺 RoyalCoffinOpen:王棺·开启 Sarcophagus:石棺 SarcophagusOpen:石棺·开启 Shabti:陪葬俑 StoneGuardian:石像守卫 StorageJar:储藏罐 TombObelisk:墓室方尖碑')
+def part(file,tag,entries,cc=False):group(file,tag,entries,cc,True)
+part('sky-Silvermere','建筑','pavilion:银镜湖亭 span:银镜长桥 manor:湖畔庄园 mill:水磨坊 inn:银镜旅店 stable:马厩 croft:农舍 guilder:行会楼 baker:面包房 eyrie:鹰巢塔 jetty:湖畔栈桥')
+part('sky-Silvermere','构件','wheel:水车轮 post:立柱 rail:栏杆')
+part('frostcrown','构件','shed:雪山棚屋 pillar:冰原石柱 lamp:雪地路灯 ice:冰晶')
+part('eastroad','景观','garden:东境花园 goddess:女神像 ledge:石台 parterre:花坛 fir:冷杉 square:东境广场')
+part('eastroad','构件','gateway:东境门楼 stall:集市摊位 lamp:东境路灯 wall:东境城墙')
+part('hearths','构件','door:旅店木门')
+part('saintlight','装置','sphere:天体仪球体 mill:圣光风车 vanes:风车叶片 waystone:路标石')
+part('saintlight','景观','tree:圣树')
+part('sky-marches-crossings','构件','skybridge:空中长桥·塔饰 lotus:莲台·金饰')
+part('sky-combat-regalia','武器','bow:长弓 dual:双刃 great:巨剑 shield:战盾 spear:长枪 staff:法杖 sword:长剑')
+part('sky-war-legions','角色','archer:军团弓手 cavalry:骑兵 golem:魔像 knight:军团骑士 mage:法师 soldier:步兵')
+part('sky-war-legions','军事设施','barracks:军营 camp:营地 fort:军团要塞 port:军港 standard:军旗 tower:哨塔')
+part('sky-war-legions','载具','cutter:巡逻艇')
+group('sky-vehicle-','载具','dragon:飞龙坐骑 ring:星环飞碟 sail:逐风帆船 shade:永夜飞艇 skiff:疾风艇 warship:圣辉魔导战舰')
+group('sky-','建筑','magic-academy:苍穹魔法学院 loggia:商街拱廊')
+add('sky-falcon','日隼','生物')
+group('sky-ecology-','生物','dragon:苍穹巨龙 stag:雄鹿 titan:泰坦 whale:云鲸 wolf:狼')
+group('sky-ecology-','角色','elder:长者 guard:卫兵')
+group('sky-ecology-','生物','cat:家猫 cow:奶牛 deer:鹿 donkey:驴 fox:赤狐 frog:青蛙 horse:马 shibainu:柴犬 spider:蜘蛛',True)
+group('sky-ecology-','角色','ghost:幽灵 goblin:哥布林 knight:王国骑士 rogue_hooded:蒙面游侠 warrior:战士',True)
+part('sky-ecology-fauna','生物','bear:熊 boar:野猪 chicken:家鸡 duck:野鸭 goat:山羊 hedgehog:刺猬 lion:狮子 otter:水獭 owl:雪鸮 rabbit:野兔 squirrel:松鼠 turtle:海龟',True)
+part('sky-ecology-relics','道具','Banner:旗帜 Barrel:木桶 Bone:骨头 Bonfire:篝火 Crate:木箱 Skull:骷髅头 Tent:帐篷',True)
+for k,v in [('生物','Fish1:游鱼 Koi:锦鲤'),('护甲','Helmet1:头盔 Shield_Heater:骑士盾'),('武器','Sword:遗迹之剑'),('载具','Cart:木板车')]:part('sky-ecology-relics',k,v,True)
+group('sky-characters-','角色','female-knight:银甲女骑士 armored-knight:重装骑士 druid:鹿角德鲁伊 barbarian:蛮战士 hooded-rogue:兜帽游侠 leather-armor-warrior:皮甲战士',True)
+group('sky-heritage-','建筑','citadel:新天鹅堡 choir:哥特式教堂 duomo:米兰大教堂 palace:王宫 manor:英式乡村庄园 villa:法式乡村庄园 guild:木构行会 croft:中世纪民居 spire:精灵高塔 abbey:圣米歇尔山修道院 village:中世纪村落 bridge:石拱桥 tower:圆塔 wall:城墙 gate:城门楼 mage:巫师塔 basilica:科隆大教堂 chateau:香波堡 rotunda:圣彼得大教堂 sanctum:圣心大教堂 minster:威斯敏斯特教堂 senate:议会大厦 clock:钟楼 court:凡尔赛宫 dome:佛罗伦萨穹顶 bailey:卡尔卡松城堡 transept:巴黎圣母院',True)
+add('sky-heritage-aerostat','蒸汽朋克飞艇','载具','',True)
+group('sky-bell-','建筑','gables:德式木筋屋 tavern:木构酒馆 tudor:都铎民居 cottage:奇幻小屋 sails:中世纪风车 stall:木制摊位',True)
+group('sky-bell-','载具','carriage:四轮马车 cart:双轮马车',True)
+assert len(set((m['file'],m['node']) for m in items))==len(items)
+assert {m['file'] for m in items}=={p.stem for p in root.glob('*.glb')},{p.stem for p in root.glob('*.glb')}-{m['file'] for m in items}
+for f in set(m['file'] for m in items if m['node']):
+ b=(root/(f+'.glb')).read_bytes()
+ j=json.loads(b[20:20+struct.unpack_from('<I',b,12)[0]])
+ assert {j['nodes'][i]['name'][4:].removesuffix('_fine') for i in j['scenes'][0]['nodes']}=={m['node'] for m in items if m['file']==f},f
+print(len(items))
+(root/'catalog.json').write_text(json.dumps(items,ensure_ascii=False),'utf8')
